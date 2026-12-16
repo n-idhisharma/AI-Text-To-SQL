@@ -1,0 +1,17 @@
+{
+  "tables": {
+    "automobile.sales": {
+      "description": "Completed vehicle sales. Revenue is the sum of sale_price.",
+      "columns": {
+        "sale_price": "Final vehicle sale price in USD."
+      }
+    }
+  },
+  "relationships": [
+    {
+      "from": "automobile.sales.dealership_id",
+      "to": "automobile.dealerships.dealership_id",
+      "description": "Each sale belongs to a dealership."
+    }
+  ]
+}
