@@ -4,6 +4,52 @@ This Streamlit app discovers PostgreSQL table schemas, descriptions and foreign 
 
 The included `sample_data.sql` creates two **fictional** domains, `healthcare` and `automobile`, in one PostgreSQL database. The sample contains no real patient information. Healthcare charges are not the same as payments; automobile revenue is the sum of completed sale prices.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User] <--> UI[Streamlit app]
+    ENV[.env settings] --> UI
+    META[Optional metadata overlay] --> UI
+
+    subgraph Docker["Docker: PostgreSQL + pgvector"]
+        DB[(Source tables)]
+        CAT[(Schema catalog + embeddings)]
+    end
+
+    UI -->|rag_reader: discover and query| DB
+    UI -->|rag_catalog: store and retrieve| CAT
+    UI <-->|Schema or question embeddings| EMB[Azure OpenAI embedding model]
+    UI <-->|Question + relevant schema / SQL| LLM[Azure OpenAI chat model]
+```
+
+The included Docker setup hosts source data and the catalog in the same PostgreSQL database, using separate roles. They can also be hosted in separate databases.
+
+## Application flow
+
+```mermaid
+flowchart TD
+    A[Load settings] --> B{User action}
+
+    B -->|Refresh catalog| C[Discover tables, columns and relationships]
+    C --> D[Merge optional metadata descriptions]
+    D --> E[Generate schema embeddings]
+    E --> F[Replace catalog entries in pgvector]
+
+    B -->|Generate SQL| G[Embed user question]
+    G --> H[Retrieve relevant schema by similarity]
+    H --> I[Check schema against live database]
+    I --> J[Generate SQL with chat model]
+    J --> K[Validate SQL and referenced tables/columns]
+    K --> L[Show SQL for user review]
+
+    L -->|User clicks Execute SQL| M[Recheck metadata and SQL]
+    M --> N[Run using read-only database role]
+    N --> O[Display results]
+```
+
+Questions and schema metadata are sent to Azure OpenAI; query results remain in the app.
+
 ## Prerequisites
 
 - Python 3.10–3.13; PostgreSQL with the pgvector extension installed and available.
@@ -66,7 +112,9 @@ Set `SOURCE_DATABASE_DSN` to the read-only role and `CATALOG_DATABASE_DSN` to th
 
 `SOURCE_SCHEMAS` is a comma-separated allowlist. You may instead point the app at an existing healthcare or automobile PostgreSQL database and set its schemas. Use a distinct `CATALOG_NAME` per database/domain. Changing a source, role, schema list or embedding deployment requires a catalog refresh. Metadata is checked against the live database before generation and execution.
 
-Table and column PostgreSQL `COMMENT`s and declared foreign keys are discovered automatically. Optionally copy `metadata.example.json` to `metadata.json` to add or replace descriptions or add verified business relationships; remove example entries that do not exist. Don't include real patient information, credentials or sensitive data in descriptions.
+Settings in `.env` are re-read when Streamlit reruns (for example, when you click **Refresh metadata catalog**). Environment variables set outside `.env` take precedence. After changing schemas, refresh the catalog.
+
+Table and column PostgreSQL `COMMENT`s and declared foreign keys are discovered automatically. Optionally copy `metadata.example.json` to `metadata.json` to add or replace descriptions or add verified business relationships; remove entries outside the configured schemas or that do not exist. Don't include real patient information, credentials or sensitive data in descriptions.
 
 ## Security and operations
 

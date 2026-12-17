@@ -8,7 +8,7 @@ from validation import validate_sql
 
 st.set_page_config(page_title="PostgreSQL Text-to-SQL", layout="wide")
 st.title("PostgreSQL Text-to-SQL")
-st.caption("Ask questions about the configured healthcare or automobile sales database.")
+st.caption("Ask questions about the configured database.")
 
 try:
     settings = Settings.from_env()
@@ -31,7 +31,7 @@ if st.sidebar.button("Refresh metadata catalog"):
     except Exception as exc:
         st.sidebar.error(f"Catalog refresh failed: {exc}")
 
-question = st.text_area("Question", placeholder="For example: Which dealership generated the highest revenue?")
+question = st.text_area("Question", placeholder="For example: How many records are there?")
 if st.button("Generate SQL", type="primary"):
     st.session_state.pop("candidate", None)
     if not question.strip():
@@ -53,6 +53,10 @@ if st.button("Generate SQL", type="primary"):
             st.error(f"SQL generation failed: {exc}")
 
 candidate = st.session_state.get("candidate")
+if candidate and (candidate["identity"] != identity(settings) or candidate["catalog"] != settings.catalog):
+    st.session_state.pop("candidate", None)
+    candidate = None
+    st.info("Configuration changed. Generate SQL again.")
 if candidate:
     st.subheader("Generated SQL")
     st.code(candidate["sql"], language="sql")

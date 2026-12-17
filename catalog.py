@@ -3,12 +3,15 @@ import json
 
 import psycopg
 from psycopg.conninfo import conninfo_to_dict
-from openai import AzureOpenAI
+from openai import AzureOpenAI, OpenAI
 
 from config import Settings
 
 
-def openai_client(settings: Settings) -> AzureOpenAI:
+def openai_client(settings: Settings) -> OpenAI | AzureOpenAI:
+    endpoint = settings.endpoint.rstrip("/")
+    if endpoint.endswith("/openai/v1"):
+        return OpenAI(base_url=f"{endpoint}/", api_key=settings.api_key)
     return AzureOpenAI(azure_endpoint=settings.endpoint, api_key=settings.api_key, api_version=settings.api_version)
 
 
