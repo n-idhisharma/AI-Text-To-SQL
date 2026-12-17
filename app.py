@@ -16,6 +16,28 @@ except (ValueError, TypeError) as exc:
     st.error(str(exc))
     st.stop()
 
+st.sidebar.markdown(
+    """
+    <div style="display:flex;align-items:center;gap:0.65rem;padding:0.2rem 0 1rem;">
+      <svg width="32" height="32" viewBox="0 0 32 32" role="img"
+           aria-label="Knowledge Layer">
+        <path d="M16 3 3 9.5 16 16 29 9.5 16 3Z" fill="#5B8DEF"/>
+        <path d="m3 15.5 13 6.5 13-6.5M3 21 16 27.5 29 21"
+              fill="none" stroke="#5B8DEF" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div style="display:flex;flex-direction:column;line-height:1.2;">
+        <span style="font-size:1.15rem;font-weight:700;color:inherit;">
+          Knowledge Layer
+        </span>
+        <span style="font-size:0.72rem;opacity:0.72;">
+          Powered By Antigray.ai
+        </span>
+      </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 st.sidebar.write(f"Catalog: **{settings.catalog}**")
 st.sidebar.write(f"Source schemas: **{', '.join(settings.schemas)}**")
 st.sidebar.warning("Use a read-only PostgreSQL role. Do not enter sensitive patient information in questions.")
@@ -30,6 +52,7 @@ if st.sidebar.button("Refresh metadata catalog"):
         st.session_state.pop("candidate", None)
     except Exception as exc:
         st.sidebar.error(f"Catalog refresh failed: {exc}")
+
 
 question = st.text_area("Question", placeholder="For example: How many records are there?")
 if st.button("Generate SQL", type="primary"):
