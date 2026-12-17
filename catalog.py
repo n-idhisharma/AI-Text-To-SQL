@@ -21,9 +21,11 @@ def identity(settings: Settings) -> str:
 
 
 def embed(settings: Settings, texts: list[str]) -> list[list[float]]:
+    print(f"Vectorizing documents for {len(texts)} texts.")
     response = openai_client(settings).embeddings.create(
         model=settings.embedding_deployment, input=texts, dimensions=settings.dimensions
     )
+   
     vectors = [item.embedding for item in sorted(response.data, key=lambda item: item.index)]
     if len(vectors) != len(texts) or any(len(vector) != settings.dimensions for vector in vectors):
         raise ValueError("Embedding response has an unexpected count or dimension.")
@@ -36,7 +38,9 @@ def vector_literal(vector: list[float]) -> str:
 
 def refresh(settings: Settings, tables: list[dict]) -> None:
     documents = [json.dumps(table, ensure_ascii=False) for table in tables]
+    print(f"Embedding documents for {len(tables)} tables.")
     vectors = embed(settings, documents)
+    print(f"Generated embeddings for {len(tables)} tables.")
     with psycopg.connect(settings.catalog_dsn) as conn:
         conn.execute("CREATE EXTENSION IF NOT EXISTS vector")
         conn.execute("""CREATE TABLE IF NOT EXISTS rag_schema_catalog (

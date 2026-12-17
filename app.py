@@ -24,6 +24,7 @@ if st.sidebar.button("Refresh metadata catalog"):
     try:
         with st.spinner("Reading PostgreSQL metadata and embedding schema..."):
             metadata = discover(settings)
+            st.sidebar.success(f"Discovered {len(metadata)} tables and views.")    
             refresh(settings, metadata)
         st.sidebar.success(f"Indexed {len(metadata)} tables and views.")
         st.session_state.pop("candidate", None)
