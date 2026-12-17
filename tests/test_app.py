@@ -49,7 +49,7 @@ def test_legacy_azure_endpoint_keeps_azure_client():
     assert type(client) is AzureOpenAI
 
 
-def test_schema_setting_reloads_dotenv_and_respects_environment(tmp_path, monkeypatch):
+def test_schema_setting_reloads_dotenv_with_file_precedence(tmp_path, monkeypatch):
     env_file = tmp_path / ".env"
     monkeypatch.setattr("config.find_dotenv", lambda: str(env_file))
     for key in ("SOURCE_DATABASE_DSN", "CATALOG_DATABASE_DSN", "CATALOG_NAME", "AZURE_OPENAI_ENDPOINT",
@@ -62,7 +62,7 @@ def test_schema_setting_reloads_dotenv_and_respects_environment(tmp_path, monkey
             "SOURCE_DATABASE_DSN=source\nCATALOG_DATABASE_DSN=catalog\nCATALOG_NAME=demo\n"
             "AZURE_OPENAI_ENDPOINT=https://example.com\nAZURE_OPENAI_API_KEY=test\n"
             "AZURE_OPENAI_CHAT_DEPLOYMENT=chat\nAZURE_OPENAI_EMBEDDING_DEPLOYMENT=embed\n"
-            f"SOURCE_SCHEMAS={schema}\n",
+            + (f"SOURCE_SCHEMAS={schema}\n" if schema is not None else ""),
             encoding="utf-8",
         )
 
@@ -71,8 +71,12 @@ def test_schema_setting_reloads_dotenv_and_respects_environment(tmp_path, monkey
     write_env("healthcare")
     assert Settings.from_env().schemas == ("healthcare",)
     monkeypatch.setenv("SOURCE_SCHEMAS", "external")
+    monkeypatch.setenv("CATALOG_NAME", "external")
+    assert Settings.from_env().schemas == ("healthcare",)
+    assert Settings.from_env().catalog == "demo"
+    write_env(None)
     assert Settings.from_env().schemas == ("external",)
-    monkeypatch.delenv("SOURCE_SCHEMAS")
+    write_env("healthcare")
     assert Settings.from_env().schemas == ("healthcare",)
 
     with patch("database.discover", return_value=[TABLE]) as discover, patch("catalog.refresh"):

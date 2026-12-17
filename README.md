@@ -112,7 +112,7 @@ Set `SOURCE_DATABASE_DSN` to the read-only role and `CATALOG_DATABASE_DSN` to th
 
 `SOURCE_SCHEMAS` is a comma-separated allowlist. You may instead point the app at an existing healthcare or automobile PostgreSQL database and set its schemas. Use a distinct `CATALOG_NAME` per database/domain. Changing a source, role, schema list or embedding deployment requires a catalog refresh. Metadata is checked against the live database before generation and execution.
 
-Settings in `.env` are re-read when Streamlit reruns (for example, when you click **Refresh metadata catalog**). Environment variables set outside `.env` take precedence. After changing schemas, refresh the catalog.
+Settings in `.env` are re-read when Streamlit reruns (for example, when you click **Refresh metadata catalog**) and take precedence over environment variables. Settings absent from `.env` fall back to environment variables. After changing schemas, refresh the catalog.
 
 Table and column PostgreSQL `COMMENT`s and declared foreign keys are discovered automatically. Optionally copy `metadata.example.json` to `metadata.json` to add or replace descriptions or add verified business relationships; remove entries outside the configured schemas or that do not exist. Don't include real patient information, credentials or sensitive data in descriptions.
 

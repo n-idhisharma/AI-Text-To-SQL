@@ -3,8 +3,7 @@ from collections import ChainMap
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from dotenv import find_dotenv
-from dotenv.main import DotEnv
+from dotenv import dotenv_values, find_dotenv
 
 
 def required(values: Mapping[str, str], name: str) -> str:
@@ -40,8 +39,8 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
-        file_values = DotEnv(find_dotenv(), override=False).dict()
-        values = ChainMap(os.environ, {key: value for key, value in file_values.items() if value is not None})
+        file_values = dotenv_values(find_dotenv())
+        values = ChainMap({key: value for key, value in file_values.items() if value is not None}, os.environ)
         schemas = tuple(x.strip() for x in values.get("SOURCE_SCHEMAS", "healthcare,automobile").split(",") if x.strip())
         if not schemas:
             raise ValueError("SOURCE_SCHEMAS must contain at least one schema.")
