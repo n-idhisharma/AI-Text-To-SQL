@@ -50,6 +50,9 @@ flowchart TD
 
 Questions and schema metadata are sent to Azure OpenAI; query results remain in the app.
 
+![alt text](image.png)
+
+
 ## Prerequisites
 
 - Python 3.10–3.13; PostgreSQL with the pgvector extension installed and available.
