@@ -2,7 +2,7 @@
 
 This Streamlit app discovers PostgreSQL table schemas, descriptions and foreign keys, embeds them with Azure OpenAI, stores them in PostgreSQL/pgvector, retrieves relevant metadata, and generates and validates PostgreSQL SQL. It displays the generated SQL for review before executing it with a separate read-only database role.
 
-The included `sample_data.sql` creates two **fictional** domains, `healthcare` and `automobile`, in one PostgreSQL database. The sample contains no real patient information. Healthcare charges are not the same as payments; automobile revenue is the sum of completed sale prices.
+The included `sample_data.sql` creates two **fictional** domains, `healthcare`, in one PostgreSQL database. The sample contains no real patient information. Healthcare charges are not the same as payments.
 
 ## Architecture
 
