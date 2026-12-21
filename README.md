@@ -70,7 +70,7 @@ docker compose --env-file .docker.env up -d --wait
 docker compose --env-file .docker.env exec postgres psql -U postgres -d rag_demo -c "SELECT extname, extversion FROM pg_extension WHERE extname = 'vector';"
 ```
 
-The container listens only on `127.0.0.1:55432`, leaving an existing PostgreSQL server on port 5432 untouched. On its **first initialization**, it creates `rag_demo`, enables pgvector, loads the healthcare and automobile sample schemas, and creates `rag_reader` and `rag_catalog` roles. Data persists in a Docker volume. Initialization runs only for an empty volume: changing `.docker.env` later does not change existing database passwords, and a failed initialization must be repaired before reuse. Do not remove the volume unless you intend to delete its data.
+The container listens only on `127.0.0.1:55432`, leaving an existing PostgreSQL server on port 5432 untouched. On its **first initialization**, it creates `rag_demo`, enables pgvector, loads the healthcare sample schemas, and creates `rag_reader` and `rag_catalog` roles. Data persists in a Docker volume. Initialization runs only for an empty volume: changing `.docker.env` later does not change existing database passwords, and a failed initialization must be repaired before reuse. Do not remove the volume unless you intend to delete its data.
 
 Copy `.env.example` to `.env` and set `SOURCE_DATABASE_DSN` to `postgresql://rag_reader:<reader-password>@localhost:55432/rag_demo` and `CATALOG_DATABASE_DSN` to `postgresql://rag_catalog:<catalog-password>@localhost:55432/rag_demo`, using the corresponding passwords from `.docker.env`. URL-encode special characters in passwords if you use them. Both files contain credentials and must stay private; neither should be committed. Set the Azure OpenAI values in `.env`, then follow **Configure and run**.
 
@@ -92,8 +92,8 @@ Connect `psql` to `rag_demo` as the administrator and run `\i sample_data.sql` f
 CREATE EXTENSION IF NOT EXISTS vector;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT CONNECT ON DATABASE rag_demo TO rag_reader, rag_catalog;
-GRANT USAGE ON SCHEMA healthcare, automobile TO rag_reader;
-GRANT SELECT ON ALL TABLES IN SCHEMA healthcare, automobile TO rag_reader;
+GRANT USAGE ON SCHEMA healthcare TO rag_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA healthcare TO rag_reader;
 GRANT USAGE, CREATE ON SCHEMA public TO rag_catalog;
 ```
 
@@ -113,7 +113,7 @@ If the Windows `py` launcher is unavailable and `uv` is installed, create the en
 
 Set `SOURCE_DATABASE_DSN` to the read-only role and `CATALOG_DATABASE_DSN` to the catalog role. Set the Azure OpenAI endpoint, key and deployment names in `.env`. On first use click **Refresh metadata catalog**, then ask e.g. “Which dealership generated the highest revenue?” or “How many visits did each department have?” Review the SQL and click **Execute SQL**. For the sample sales data, South Auto has the highest revenue: 90,000 USD.
 
-`SOURCE_SCHEMAS` is a comma-separated allowlist. You may instead point the app at an existing healthcare or automobile PostgreSQL database and set its schemas. Use a distinct `CATALOG_NAME` per database/domain. Changing a source, role, schema list or embedding deployment requires a catalog refresh. Metadata is checked against the live database before generation and execution.
+`SOURCE_SCHEMAS` is a comma-separated allowlist. You may instead point the app at an existing healthcare PostgreSQL database and set its schemas. Use a distinct `CATALOG_NAME` per database/domain. Changing a source, role, schema list or embedding deployment requires a catalog refresh. Metadata is checked against the live database before generation and execution.
 
 Settings in `.env` are re-read when Streamlit reruns (for example, when you click **Refresh metadata catalog**) and take precedence over environment variables. Settings absent from `.env` fall back to environment variables. After changing schemas, refresh the catalog.
 
